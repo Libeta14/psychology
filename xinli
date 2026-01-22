@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生月度情绪档案</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff9e4a;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #e74c3c;
+            --info-color: #3498db;
+            --border-radius: 12px;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f4f8;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px 0;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        .logo {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            color: var(--accent-color);
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 18px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--dark-color);
+            border-bottom: 4px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+        
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 4px solid var(--accent-color);
+            background-color: rgba(74, 111, 165, 0.05);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--accent-color);
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5985;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a7ca9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #e6893a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background-color: var(--info-color);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .search-box input {
+            padding-left: 45px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e1e5eb;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid #e1e5eb;
+        }
+        
+        table tr:nth-child(even) {
+            background-color: rgba(245, 247, 250, 0.5);
+        }
+        
+        table tr:hover {
+            background-color: rgba(74, 111, 165, 0.05);
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .actions-cell .btn {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .emotion-chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .emotion-notes {
+            margin-top: 30px;
+        }
+        
+        .emotion-item {
+            background-color: var(--light-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--info-color);
+        }
+        
+        .emotion-item h4 {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .emotion-item p {
+            color: var(--dark-color);
+        }
+        
+        .emotion-item .date {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .empty-message i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            color: var(--primary-color);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .select-student {
+            margin-bottom: 25px;
+        }
+        
+        /* 批量情绪记录表格样式 */
+        .batch-emotion-table th, .batch-emotion-table td {
+            padding: 12px 15px;
+            text-align: center;
+        }
+        
+        .batch-emotion-table select, .batch-emotion-table textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        
+        .batch-emotion-table textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .emotion-status-option {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .emotion-status-1 { background-color: #e74c3c; }
+        .emotion-status-2 { background-color: #e67e22; }
+        .emotion-status-3 { background-color: #f1c40f; color: #333; }
+        .emotion-status-4 { background-color: #2ecc71; }
+        .emotion-status-5 { background-color: #27ae60; }
+        
+        /* 文件上传样式 */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            overflow: hidden;
+        }
+        
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .import-export-info {
+            background-color: rgba(74, 111, 165, 0.05);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        
+        .import-export-info h4 {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        
+        /* 导出选项样式 */
+        .export-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .export-options .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .actions-cell {
+                flex-direction: column;
+            }
+            
+            .batch-emotion-table th, .batch-emotion-table td {
+                padding: 8px 5px;
+                font-size: 0.9rem;
+            }
+            
+            .export-options {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .export-options .form-group {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <div>
+                    <h1>学生月度情绪档案</h1>
+                    <p>学生身份信息与情绪发展一站式管理</p>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="basic-info">
+                <i class="fas fa-user-graduate"></i> 基础身份信息管理
+            </div>
+            <div class="tab" data-tab="development-info">
+                <i class="fas fa-chart-line"></i> 学生发展信息管理
+            </div>
+        </div>
+        
+        <!-- 基础身份信息管理页面 -->
+        <div id="basic-info" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-user-plus"></i> 添加学生信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="class">班级</label>
+                        <input type="text" id="class" class="form-control" placeholder="例如：三年级二班">
+                    </div>
+                    <div class="form-group">
+                        <label for="name">姓名</label>
+                        <input type="text" id="name" class="form-control" placeholder="请输入学生姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-id">学号</label>
+                        <input type="text" id="student-id" class="form-control" placeholder="例如：2023001">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button id="add-student-btn" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> 添加学生
+                    </button>
+                    <div class="file-upload">
+                        <button class="btn btn-success">
+                            <i class="fas fa-file-import"></i> 从Excel导入
+                        </button>
+                        <input type="file" id="import-excel" accept=".xlsx,.xls">
+                    </div>
+                </div>
+                <div class="import-export-info">
+                    <h4><i class="fas fa-info-circle"></i> 导入说明</h4>
+                    <p>Excel文件应包含以下三列：班级、姓名、学号（顺序不限）。第一行应为列标题。文件格式支持.xlsx和.xls。</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-list"></i> 学生信息列表</h2>
+                <div class="actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" class="form-control" placeholder="按班级、姓名或学号搜索...">
+                    </div>
+                    <button id="export-basic-btn" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> 导出Excel
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table id="student-table">
+                        <thead>
+                            <tr>
+                                <th>班级</th>
+                                <th>姓名</th>
+                                <th>学号</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                            <!-- 学生数据将通过JavaScript动态添加 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="no-basic-data" class="empty-message">
+                    <i class="fas fa-users"></i>
+                    <h3>暂无学生数据</h3>
+                    <p>请添加学生信息，数据将显示在这里</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 学生发展信息管理页面 -->
+        <div id="development-info" class="tab-content">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-heart"></i> 批量填写情绪记录</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="emotion-batch-date">记录日期</label>
+                        <input type="date" id="emotion-batch-date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="emotion-batch-class">选择班级</label>
+                        <select id="emotion-batch-class" class="form-control">
+                            <option value="">-- 选择班级 --</option>
+                            <!-- 班级选项将通过JavaScript动态添加 -->
+                        </select>
+                    </div>
+                </div>
+                <button id="load-class-students" class="btn btn-primary">
+                    <i class="fas fa-users"></i> 加载班级学生
+                </button>
+                
+                <div id="batch-emotion-container" style="display: none; margin-top: 25px;">
+                    <h3 class="card-title" style="font-size: 1.3rem; margin-bottom: 15px;">
+                        <i class="fas fa-edit"></i> 批量填写情绪记录
+                    </h3>
+                    <div class="table-container">
+                        <table class="batch-emotion-table">
+                            <thead>
+                                <tr>
+                                    <th>班级</th>
+                                    <th>姓名</th>
+                                    <th>学号</th>
+                                    <th>情绪状态</th>
+                                    <th>访谈记录</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-emotion-body">
+                                <!-- 批量情绪记录表格行将通过JavaScript动态添加 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 20px; display: flex; gap: 15px;">
+                        <button id="save-batch-emotion" class="btn btn-success">
+                            <i class="fas fa-save"></i> 保存全部记录
+                        </button>
+                        <button id="reset-batch-emotion" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> 重置为默认
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-user-check"></i> 查看学生情绪详情</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="student-select">选择学生</label>
+                        <select id="student-select" class="form-control">
+                            <option value="">-- 请选择学生 --</option>
+                            <!-- 学生选项将通过JavaScript动态添加 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="emotion-view-date">查看月份</label>
+                        <input type="month" id="emotion-view-date" class="form-control">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-line"></i> 情绪变化趋势</h2>
+                <div class="emotion-chart-container">
+                    <canvas id="emotion-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-clipboard-list"></i> 情绪记录列表</h2>
+                <div class="export-options">
+                    <div class="form-group">
+                        <label for="export-class-select">选择班级导出</label>
+                        <select id="export-class-select" class="form-control">
+                            <option value="">-- 选择班级 --</option>
+                            <!-- 班级选项将通过JavaScript动态添加 -->
+                        </select>
+                    </div>
+                    <button id="export-class-emotion-btn" class="btn btn-accent">
+                        <i class="fas fa-file-excel"></i> 导出该班记录
+                    </button>
+                </div>
+                <div class="actions">
+                    <button id="export-emotion-all-btn" class="btn btn-accent">
+                        <i class="fas fa-file-excel"></i> 导出全部情绪记录
+                    </button>
+                    <button id="export-emotion-btn" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i> 导出当前学生记录
+                    </button>
+                </div>
+                
+                <div class="emotion-notes" id="emotion-notes-container">
+                    <!-- 情绪记录将通过JavaScript动态添加 -->
+                </div>
+                <div id="no-emotion-data" class="empty-message">
+                    <i class="fas fa-smile"></i>
+                    <h3>暂无情绪记录</h3>
+                    <p>请先选择学生或批量填写情绪记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑学生信息模态框 -->
+    <div id="edit-student-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> 编辑学生信息</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-class">班级</label>
+                    <input type="text" id="edit-class" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit-name">姓名</label>
+                    <input type="text" id="edit-name" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit-student-id">学号</label>
+                    <input type="text" id="edit-student-id" class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <button id="save-edit-btn" class="btn btn-primary">保存修改</button>
+                <button id="cancel-edit-btn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 编辑情绪记录模态框 -->
+    <div id="edit-emotion-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> 编辑情绪记录</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-emotion-date">记录日期</label>
+                    <input type="date" id="edit-emotion-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="edit-emotion-status">情绪状态</label>
+                    <select id="edit-emotion-status" class="form-control">
+                        <option value="1">非常低落</option>
+                        <option value="2">有些低落</option>
+                        <option value="3">一般</option>
+                        <option value="4">比较愉快</option>
+                        <option value="5">非常愉快</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="edit-interview-record">访谈记录</label>
+                <textarea id="edit-interview-record" class="form-control" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <button id="save-emotion-edit-btn" class="btn btn-primary">保存修改</button>
+                <button id="cancel-emotion-edit-btn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 学生月度情绪档案管理平台 | 设计用于学生信息管理与发展跟踪</p>
+    </footer>
+
+    <script>
+        // 初始化数据存储
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let emotions = JSON.parse(localStorage.getItem('emotions')) || [];
+        let selectedStudentId = null;
+        let editStudentIndex = null;
+        let editEmotionIndex = null;
+        let selectedClassForBatch = null;
+        let selectedDateForBatch = null;
+        
+        // 情绪状态映射
+        const emotionStatusMap = {
+            1: {text: "非常低落", color: "#e74c3c"},
+            2: {text: "有些低落", color: "#e67e22"},
+            3: {text: "一般", color: "#f1c40f"},
+            4: {text: "比较愉快", color: "#2ecc71"},
+            5: {text: "非常愉快", color: "#27ae60"}
+        };
+        
+        // 初始化图表
+        let emotionChart = null;
+        
+        // 页面加载完成后初始化
+        window.onload = function() {
+            initApp();
+        };
+        
+        // 初始化应用程序
+        function initApp() {
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('emotion-batch-date').value = today;
+            document.getElementById('emotion-view-date').value = getCurrentMonth();
+            
+            // 初始化示例数据（如果本地存储为空）
+            if (students.length === 0) {
+                createExampleData();
+            }
+            
+            // 加载学生数据
+            loadStudents();
+            
+            // 初始化班级下拉列表
+            updateClassSelect();
+            
+            // 初始化情绪图表
+            initEmotionChart();
+            
+            // 设置选项卡切换
+            setupTabSwitching();
+            
+            // 设置事件监听器
+            setupEventListeners();
+        }
+        
+        // 创建示例数据
+        function createExampleData() {
+            students = [
+                { class: "三年级一班", name: "张三", id: "2023001" },
+                { class: "三年级一班", name: "李四", id: "2023002" },
+                { class: "三年级一班", name: "王五", id: "2023003" },
+                { class: "三年级二班", name: "赵六", id: "2023004" },
+                { class: "三年级二班", name: "刘七", id: "2023005" },
+                { class: "四年级一班", name: "陈八", id: "2023006" },
+                { class: "四年级一班", name: "杨九", id: "2023007" }
+            ];
+            saveStudents();
+            
+            const today = new Date();
+            const lastMonth = new Date();
+            lastMonth.setMonth(today.getMonth() - 1);
+            
+            emotions = [
+                { studentId: "2023001", date: formatDate(lastMonth), status: "3", record: "学生本月情绪较为稳定，学习态度积极，与同学关系良好。" },
+                { studentId: "2023001", date: formatDate(new Date(lastMonth.getTime() + 7*24*60*60*1000)), status: "4", record: "学生在班级活动中表现活跃，与同学合作愉快，学习进步明显。" },
+                { studentId: "2023002", date: formatDate(today), status: "5", record: "学生本月表现优异，在数学竞赛中获得一等奖，情绪非常愉快。" },
+                { studentId: "2023003", date: formatDate(today), status: "4", record: "学生情绪良好，上课认真听讲，作业完成质量高。" },
+                { studentId: "2023004", date: formatDate(today), status: "4", record: "学生近期表现积极，与同学相处融洽，乐于助人。" },
+                { studentId: "2023005", date: formatDate(today), status: "3", record: "学生情绪稳定，学习态度端正，但需要加强数学练习。" }
+            ];
+            saveEmotions();
+        }
+        
+        // 设置选项卡切换
+        function setupTabSwitching() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchTab(tabName);
+                });
+            });
+        }
+        
+        // 切换选项卡
+        function switchTab(tabName) {
+            // 移除所有选项卡的active类
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 添加当前选项卡的active类
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 显示当前内容
+            document.getElementById(tabName).classList.add('active');
+            
+            // 如果切换到发展信息页面，更新选择列表
+            if (tabName === 'development-info') {
+                updateStudentSelect();
+                updateClassSelect();
+                updateExportClassSelect();
+            }
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 添加学生
+            document.getElementById('add-student-btn').addEventListener('click', addStudent);
+            
+            // 搜索学生
+            document.getElementById('search-input').addEventListener('input', searchStudents);
+            
+            // 导出基础数据
+            document.getElementById('export-basic-btn').addEventListener('click', exportBasicData);
+            
+            // 导入Excel
+            document.getElementById('import-excel').addEventListener('change', importExcel);
+            
+            // 批量情绪记录相关
+            document.getElementById('load-class-students').addEventListener('click', loadClassStudents);
+            document.getElementById('save-batch-emotion').addEventListener('click', saveBatchEmotion);
+            document.getElementById('reset-batch-emotion').addEventListener('click', resetBatchEmotion);
+            
+            // 导出情绪数据
+            document.getElementById('export-emotion-btn').addEventListener('click', exportEmotionData);
+            document.getElementById('export-emotion-all-btn').addEventListener('click', exportAllEmotionData);
+            document.getElementById('export-class-emotion-btn').addEventListener('click', exportClassEmotionData);
+            
+            // 学生选择变化
+            document.getElementById('student-select').addEventListener('change', function() {
+                selectedStudentId = this.value;
+                if (selectedStudentId) {
+                    updateEmotionChart();
+                    loadEmotionNotes();
+                }
+            });
+            
+            // 月份选择变化
+            document.getElementById('emotion-view-date').addEventListener('change', function() {
+                if (selectedStudentId) {
+                    loadEmotionNotes();
+                }
+            });
+            
+            // 编辑学生模态框
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.getElementById('edit-student-modal').style.display = 'none';
+                    document.getElementById('edit-emotion-modal').style.display = 'none';
+                });
+            });
+            
+            document.getElementById('cancel-edit-btn').addEventListener('click', function() {
+                document.getElementById('edit-student-modal').style.display = 'none';
+            });
+            
+            document.getElementById('cancel-emotion-edit-btn').addEventListener('click', function() {
+                document.getElementById('edit-emotion-modal').style.display = 'none';
+            });
+            
+            document.getElementById('save-edit-btn').addEventListener('click', saveStudentEdit);
+            document.getElementById('save-emotion-edit-btn').addEventListener('click', saveEmotionEdit);
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === document.getElementById('edit-student-modal')) {
+                    document.getElementById('edit-student-modal').style.display = 'none';
+                }
+                if (event.target === document.getElementById('edit-emotion-modal')) {
+                    document.getElementById('edit-emotion-modal').style.display = 'none';
+                }
+            });
+        }
+        
+        // 加载学生数据
+        function loadStudents() {
+            const studentTableBody = document.getElementById('student-table-body');
+            const noBasicData = document.getElementById('no-basic-data');
+            
+            if (students.length === 0) {
+                studentTableBody.innerHTML = '';
+                noBasicData.style.display = 'block';
+                return;
+            }
+            
+            studentTableBody.innerHTML = '';
+            noBasicData.style.display = 'none';
+            
+            students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.class}</td>
+                    <td>${student.name}</td>
+                    <td>${student.id}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn btn-info edit-student-btn" data-index="${index}">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-warning delete-student-btn" data-index="${index}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </td>
+                `;
+                studentTableBody.appendChild(row);
+            });
+            
+            // 添加编辑和删除事件监听器
+            document.querySelectorAll('.edit-student-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    editStudentIndex = parseInt(this.getAttribute('data-index'));
+                    openEditStudentModal(editStudentIndex);
+                });
+            });
+            
+            document.querySelectorAll('.delete-student-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteStudent(index);
+                });
+            });
+            
+            // 更新学生选择下拉列表
+            updateStudentSelect();
+        }
+        
+        // 添加学生
+        function addStudent() {
+            const className = document.getElementById('class').value.trim();
+            const name = document.getElementById('name').value.trim();
+            const studentId = document.getElementById('student-id').value.trim();
+            
+            if (!className || !name || !studentId) {
+                alert('请填写完整的学生信息！');
+                return;
+            }
+            
+            // 检查学号是否已存在
+            if (students.some(student => student.id === studentId)) {
+                alert('该学号已存在，请使用不同的学号！');
+                return;
+            }
+            
+            const newStudent = {
+                class: className,
+                name: name,
+                id: studentId
+            };
+            
+            students.push(newStudent);
+            saveStudents();
+            loadStudents();
+            
+            // 清空表单
+            document.getElementById('class').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('student-id').value = '';
+            
+            // 更新选择列表
+            updateStudentSelect();
+            updateClassSelect();
+            updateExportClassSelect();
+        }
+        
+        // 保存学生数据到本地存储
+        function saveStudents() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+        
+        // 保存情绪数据到本地存储
+        function saveEmotions() {
+            localStorage.setItem('emotions', JSON.stringify(emotions));
+        }
+        
+        // 导入Excel文件
+        function importExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+                
+                if (jsonData.length < 2) {
+                    alert('Excel文件为空或格式不正确！');
+                    return;
+                }
+                
+                // 获取列标题
+                const headers = jsonData[0].map(h => h ? h.toString().trim() : '');
+                
+                // 查找需要的列索引
+                const classIndex = headers.findIndex(h => h.includes('班') || h.includes('班级') || h === '班级');
+                const nameIndex = headers.findIndex(h => h.includes('姓名') || h.includes('名字') || h === '姓名');
+                const idIndex = headers.findIndex(h => h.includes('学号') || h.includes('编号') || h === '学号');
+                
+                if (classIndex === -1 || nameIndex === -1 || idIndex === -1) {
+                    alert('Excel文件必须包含"班级"、"姓名"和"学号"三列！');
+                    return;
+                }
+                
+                // 处理数据行
+                let importedCount = 0;
+                let skippedCount = 0;
+                
+                for (let i = 1; i < jsonData.length; i++) {
+                    const row = jsonData[i];
+                    if (!row || row.length === 0) continue;
+                    
+                    const className = row[classIndex] ? row[classIndex].toString().trim() : '';
+                    const name = row[nameIndex] ? row[nameIndex].toString().trim() : '';
+                    const studentId = row[idIndex] ? row[idIndex].toString().trim() : '';
+                    
+                    if (!className || !name || !studentId) {
+                        skippedCount++;
+                        continue;
+                    }
+                    
+                    // 检查学号是否已存在
+                    if (students.some(student => student.id === studentId)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    
+                    const newStudent = {
+                        class: className,
+                        name: name,
+                        id: studentId
+                    };
+                    
+                    students.push(newStudent);
+                    importedCount++;
+                }
+                
+                saveStudents();
+                loadStudents();
+                
+                alert(`成功导入 ${importedCount} 条学生记录，跳过 ${skippedCount} 条无效或重复记录。`);
+                
+                // 清空文件输入
+                event.target.value = '';
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // 搜索学生
+        function searchStudents() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const rows = document.querySelectorAll('#student-table-body tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowText = Array.from(cells).slice(0, 3).map(cell => cell.textContent.toLowerCase()).join(' ');
+                
+                if (rowText.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // 打开编辑学生模态框
+        function openEditStudentModal(index) {
+            const student = students[index];
+            document.getElementById('edit-class').value = student.class;
+            document.getElementById('edit-name').value = student.name;
+            document.getElementById('edit-student-id').value = student.id;
+            document.getElementById('edit-student-modal').style.display = 'flex';
+        }
+        
+        // 保存学生编辑
+        function saveStudentEdit() {
+            const className = document.getElementById('edit-class').value.trim();
+            const name = document.getElementById('edit-name').value.trim();
+            const studentId = document.getElementById('edit-student-id').value.trim();
+            
+            if (!className || !name || !studentId) {
+                alert('请填写完整的学生信息！');
+                return;
+            }
+            
+            // 检查学号是否已被其他学生使用
+            const duplicateId = students.find((student, index) => 
+                student.id === studentId && index !== editStudentIndex);
+            
+            if (duplicateId) {
+                alert('该学号已被其他学生使用，请使用不同的学号！');
+                return;
+            }
+            
+            students[editStudentIndex] = {
+                class: className,
+                name: name,
+                id: studentId
+            };
+            
+            saveStudents();
+            loadStudents();
+            document.getElementById('edit-student-modal').style.display = 'none';
+            
+            // 如果被编辑的学生是当前选中的学生，更新选择列表和情绪记录
+            if (selectedStudentId === studentId) {
+                updateStudentSelect();
+                loadEmotionNotes();
+            }
+            
+            // 更新班级选择列表
+            updateClassSelect();
+            updateExportClassSelect();
+        }
+        
+        // 删除学生
+        function deleteStudent(index) {
+            if (confirm('确定要删除这个学生吗？')) {
+                const studentId = students[index].id;
+                students.splice(index, 1);
+                
+                // 同时删除该学生的情绪记录
+                emotions = emotions.filter(emotion => emotion.studentId !== studentId);
+                saveEmotions();
+                
+                saveStudents();
+                loadStudents();
+                
+                // 如果被删除的学生是当前选中的学生，清空选择
+                if (selectedStudentId === studentId) {
+                    selectedStudentId = null;
+                    document.getElementById('student-select').value = '';
+                    loadEmotionNotes();
+                    initEmotionChart();
+                }
+                
+                // 更新学生选择列表和班级选择列表
+                updateStudentSelect();
+                updateClassSelect();
+                updateExportClassSelect();
+            }
+        }
+        
+        // 更新学生选择下拉列表
+        function updateStudentSelect() {
+            const studentSelect = document.getElementById('student-select');
+            studentSelect.innerHTML = '<option value="">-- 请选择学生 --</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.class} - ${student.name} (${student.id})`;
+                studentSelect.appendChild(option);
+            });
+            
+            // 恢复之前选中的学生
+            if (selectedStudentId) {
+                studentSelect.value = selectedStudentId;
+            }
+        }
+        
+        // 更新班级选择下拉列表（用于批量填写）
+        function updateClassSelect() {
+            const emotionBatchClass = document.getElementById('emotion-batch-class');
+            const classSet = new Set();
+            students.forEach(student => classSet.add(student.class));
+            
+            emotionBatchClass.innerHTML = '<option value="">-- 选择班级 --</option>';
+            classSet.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                emotionBatchClass.appendChild(option);
+            });
+        }
+        
+        // 更新导出班级选择下拉列表
+        function updateExportClassSelect() {
+            const exportClassSelect = document.getElementById('export-class-select');
+            const classSet = new Set();
+            students.forEach(student => classSet.add(student.class));
+            
+            exportClassSelect.innerHTML = '<option value="">-- 选择班级 --</option>';
+            classSet.forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                exportClassSelect.appendChild(option);
+            });
+        }
+        
+        // 加载班级学生用于批量填写情绪记录
+        function loadClassStudents() {
+            selectedClassForBatch = document.getElementById('emotion-batch-class').value;
+            selectedDateForBatch = document.getElementById('emotion-batch-date').value;
+            
+            if (!selectedClassForBatch || !selectedDateForBatch) {
+                alert('请选择班级和日期！');
+                return;
+            }
+            
+            // 获取该班级的所有学生
+            const classStudents = students.filter(student => student.class === selectedClassForBatch);
+            
+            if (classStudents.length === 0) {
+                alert('该班级没有学生！');
+                return;
+            }
+            
+            // 清空表格
+            const batchEmotionBody = document.getElementById('batch-emotion-body');
+            batchEmotionBody.innerHTML = '';
+            
+            // 为每个学生创建一行
+            classStudents.forEach(student => {
+                // 检查是否已有当天的记录
+                const existingRecord = emotions.find(emotion => 
+                    emotion.studentId === student.id && emotion.date === selectedDateForBatch);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.class}</td>
+                    <td>${student.name}</td>
+                    <td>${student.id}</td>
+                    <td>
+                        <select class="emotion-status-select" data-student-id="${student.id}" style="width: 100%;">
+                            <option value="1">非常低落</option>
+                            <option value="2">有些低落</option>
+                            <option value="3">一般</option>
+                            <option value="4" selected>比较愉快</option>
+                            <option value="5">非常愉快</option>
+                        </select>
+                    </td>
+                    <td>
+                        <textarea class="emotion-record-text" data-student-id="${student.id}" placeholder="填写访谈记录...">${existingRecord ? existingRecord.record : ''}</textarea>
+                    </td>
+                `;
+                
+                // 如果已有记录，设置选择框的值
+                if (existingRecord) {
+                    row.querySelector('.emotion-status-select').value = existingRecord.status;
+                }
+                
+                batchEmotionBody.appendChild(row);
+            });
+            
+            // 显示批量填写容器
+            document.getElementById('batch-emotion-container').style.display = 'block';
+            
+            // 滚动到批量填写区域
+            document.getElementById('batch-emotion-container').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 保存批量情绪记录
+        function saveBatchEmotion() {
+            if (!selectedClassForBatch || !selectedDateForBatch) {
+                alert('请先加载班级学生！');
+                return;
+            }
+            
+            const statusSelects = document.querySelectorAll('.emotion-status-select');
+            const recordTexts = document.querySelectorAll('.emotion-record-text');
+            
+            let savedCount = 0;
+            let updatedCount = 0;
+            
+            statusSelects.forEach((select, index) => {
+                const studentId = select.getAttribute('data-student-id');
+                const status = select.value;
+                const record = recordTexts[index].value.trim();
+                
+                if (!record) {
+                    // 如果没有填写记录，跳过
+                    return;
+                }
+                
+                // 检查是否已有当天的记录
+                const existingIndex = emotions.findIndex(emotion => 
+                    emotion.studentId === studentId && emotion.date === selectedDateForBatch);
+                
+                if (existingIndex !== -1) {
+                    // 更新现有记录
+                    emotions[existingIndex] = {
+                        studentId: studentId,
+                        date: selectedDateForBatch,
+                        status: status,
+                        record: record
+                    };
+                    updatedCount++;
+                } else {
+                    // 添加新记录
+                    emotions.push({
+                        studentId: studentId,
+                        date: selectedDateForBatch,
+                        status: status,
+                        record: record
+                    });
+                    savedCount++;
+                }
+            });
+            
+            saveEmotions();
+            
+            alert(`成功保存 ${savedCount} 条新记录，更新 ${updatedCount} 条已有记录。`);
+            
+            // 如果当前选中了学生，更新情绪图表和记录列表
+            if (selectedStudentId) {
+                updateEmotionChart();
+                loadEmotionNotes();
+            }
+        }
+        
+        // 重置批量情绪记录为默认值
+        function resetBatchEmotion() {
+            const statusSelects = document.querySelectorAll('.emotion-status-select');
+            const recordTexts = document.querySelectorAll('.emotion-record-text');
+            
+            statusSelects.forEach(select => {
+                select.value = '4'; // 默认值为"比较愉快"
+            });
+            
+            recordTexts.forEach(textarea => {
+                textarea.value = '';
+            });
+        }
+        
+        // 初始化情绪图表
+        function initEmotionChart() {
+            const ctx = document.getElementById('emotion-chart').getContext('2d');
+            
+            emotionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '情绪状态',
+                        data: [],
+                        borderColor: emotionStatusMap[3].color,
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return emotionStatusMap[value]?.text || value;
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return emotionStatusMap[context.raw]?.text || context.raw;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新情绪图表
+        function updateEmotionChart() {
+            if (!selectedStudentId) {
+                emotionChart.data.labels = [];
+                emotionChart.data.datasets[0].data = [];
+                emotionChart.update();
+                return;
+            }
+            
+            // 获取当前选中学生的情绪记录
+            const studentEmotions = emotions
+                .filter(emotion => emotion.studentId === selectedStudentId)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // 准备图表数据
+            const labels = studentEmotions.map(emotion => {
+                const date = new Date(emotion.date);
+                return `${date.getMonth() + 1}/${date.getDate()}`;
+            });
+            
+            const data = studentEmotions.map(emotion => parseInt(emotion.status));
+            
+            // 更新图表
+            emotionChart.data.labels = labels;
+            emotionChart.data.datasets[0].data = data;
+            
+            // 根据情绪值调整线条颜色
+            if (data.length > 0) {
+                const avgEmotion = data.reduce((sum, val) => sum + val, 0) / data.length;
+                let color;
+                
+                if (avgEmotion < 2) color = emotionStatusMap[1].color;
+                else if (avgEmotion < 3) color = emotionStatusMap[2].color;
+                else if (avgEmotion < 4) color = emotionStatusMap[3].color;
+                else if (avgEmotion < 5) color = emotionStatusMap[4].color;
+                else color = emotionStatusMap[5].color;
+                
+                emotionChart.data.datasets[0].borderColor = color;
+                emotionChart.data.datasets[0].backgroundColor = `${color}20`;
+            }
+            
+            emotionChart.update();
+        }
+        
+        // 加载情绪记录
+        function loadEmotionNotes() {
+            const emotionNotesContainer = document.getElementById('emotion-notes-container');
+            const noEmotionData = document.getElementById('no-emotion-data');
+            
+            if (!selectedStudentId) {
+                emotionNotesContainer.innerHTML = '';
+                noEmotionData.style.display = 'block';
+                return;
+            }
+            
+            // 获取当前选中学生的情绪记录
+            let studentEmotions = emotions.filter(emotion => emotion.studentId === selectedStudentId);
+            
+            // 如果选择了月份，进行筛选
+            const selectedMonth = document.getElementById('emotion-view-date').value;
+            if (selectedMonth) {
+                studentEmotions = studentEmotions.filter(emotion => {
+                    const emotionDate = new Date(emotion.date);
+                    const emotionMonth = `${emotionDate.getFullYear()}-${String(emotionDate.getMonth() + 1).padStart(2, '0')}`;
+                    return emotionMonth === selectedMonth;
+                });
+            }
+            
+            // 按日期排序（最新的在前面）
+            studentEmotions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (studentEmotions.length === 0) {
+                emotionNotesContainer.innerHTML = '';
+                noEmotionData.style.display = 'block';
+                return;
+            }
+            
+            emotionNotesContainer.innerHTML = '';
+            noEmotionData.style.display = 'none';
+            
+            // 获取学生信息
+            const student = students.find(s => s.id === selectedStudentId);
+            const studentName = student ? student.name : '';
+            
+            studentEmotions.forEach((emotion, index) => {
+                const emotionItem = document.createElement('div');
+                emotionItem.className = 'emotion-item';
+                emotionItem.style.borderLeftColor = emotionStatusMap[emotion.status].color;
+                
+                const date = new Date(emotion.date);
+                const formattedDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+                
+                emotionItem.innerHTML = `
+                    <h4>
+                        <span>${studentName} - ${formattedDate}</span>
+                        <span class="date"><span class="emotion-status-${emotion.status} emotion-status-option">${emotionStatusMap[emotion.status].text}</span></span>
+                    </h4>
+                    <p>${emotion.record}</p>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button class="btn btn-info edit-emotion-btn" data-index="${index}" data-student-id="${selectedStudentId}">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="btn btn-warning delete-emotion-btn" data-index="${index}" data-student-id="${selectedStudentId}">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                `;
+                
+                emotionNotesContainer.appendChild(emotionItem);
+            });
+            
+            // 添加编辑和删除事件监听器
+            document.querySelectorAll('.edit-emotion-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const studentId = this.getAttribute('data-student-id');
+                    editEmotionIndex = parseInt(this.getAttribute('data-index'));
+                    openEditEmotionModal(editEmotionIndex, studentId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-emotion-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const studentId = this.getAttribute('data-student-id');
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteEmotionRecord(index, studentId);
+                });
+            });
+        }
+        
+        // 打开编辑情绪记录模态框
+        function openEditEmotionModal(index, studentId) {
+            // 获取该学生的情绪记录
+            const studentEmotions = emotions.filter(emotion => emotion.studentId === studentId);
+            studentEmotions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const emotion = studentEmotions[index];
+            
+            document.getElementById('edit-emotion-date').value = emotion.date;
+            document.getElementById('edit-emotion-status').value = emotion.status;
+            document.getElementById('edit-interview-record').value = emotion.record;
+            
+            document.getElementById('edit-emotion-modal').style.display = 'flex';
+        }
+        
+        // 保存情绪记录编辑
+        function saveEmotionEdit() {
+            const date = document.getElementById('edit-emotion-date').value;
+            const status = document.getElementById('edit-emotion-status').value;
+            const record = document.getElementById('edit-interview-record').value.trim();
+            
+            if (!date || !record) {
+                alert('请填写完整的情绪记录！');
+                return;
+            }
+            
+            // 找到要编辑的情绪记录在全局数组中的索引
+            const studentEmotions = emotions.filter(emotion => emotion.studentId === selectedStudentId);
+            studentEmotions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const globalIndex = emotions.findIndex(emotion => 
+                emotion.studentId === selectedStudentId && 
+                emotion.date === studentEmotions[editEmotionIndex].date &&
+                emotion.record === studentEmotions[editEmotionIndex].record);
+            
+            if (globalIndex !== -1) {
+                emotions[globalIndex] = {
+                    studentId: selectedStudentId,
+                    date: date,
+                    status: status,
+                    record: record
+                };
+                
+                saveEmotions();
+                loadEmotionNotes();
+                updateEmotionChart();
+                document.getElementById('edit-emotion-modal').style.display = 'none';
+            }
+        }
+        
+        // 删除情绪记录
+        function deleteEmotionRecord(index, studentId) {
+            if (confirm('确定要删除这条情绪记录吗？')) {
+                // 找到要删除的情绪记录在全局数组中的索引
+                const studentEmotions = emotions.filter(emotion => emotion.studentId === studentId);
+                studentEmotions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                const globalIndex = emotions.findIndex(emotion => 
+                    emotion.studentId === studentId && 
+                    emotion.date === studentEmotions[index].date &&
+                    emotion.record === studentEmotions[index].record);
+                
+                if (globalIndex !== -1) {
+                    emotions.splice(globalIndex, 1);
+                    saveEmotions();
+                    loadEmotionNotes();
+                    updateEmotionChart();
+                }
+            }
+        }
+        
+        // 导出基础数据为Excel
+        function exportBasicData() {
+            if (students.length === 0) {
+                alert('没有数据可导出！');
+                return;
+            }
+            
+            // 准备数据
+            const data = students.map(student => [
+                student.class,
+                student.name,
+                student.id
+            ]);
+            
+            // 添加表头
+            data.unshift(['班级', '姓名', '学号']);
+            
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '学生信息');
+            
+            // 设置列宽
+            ws['!cols'] = [{wch: 15}, {wch: 10}, {wch: 12}];
+            
+            // 导出文件
+            XLSX.writeFile(wb, '学生基本信息.xlsx');
+        }
+        
+        // 导出情绪数据为Excel（当前学生）
+        function exportEmotionData() {
+            if (!selectedStudentId) {
+                alert('请先选择学生！');
+                return;
+            }
+            
+            const studentEmotions = emotions.filter(emotion => emotion.studentId === selectedStudentId);
+            
+            if (studentEmotions.length === 0) {
+                alert('该学生没有情绪记录可导出！');
+                return;
+            }
+            
+            // 获取学生信息
+            const student = students.find(s => s.id === selectedStudentId);
+            const studentInfo = student ? `${student.class} - ${student.name} (${student.id})` : '';
+            
+            // 准备数据
+            const data = studentEmotions.map(emotion => {
+                const date = new Date(emotion.date);
+                const formattedDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+                return [
+                    formattedDate,
+                    emotionStatusMap[emotion.status].text,
+                    emotion.record
+                ];
+            });
+            
+            // 添加表头
+            data.unshift(['记录日期', '情绪状态', '访谈记录']);
+            
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '情绪记录');
+            
+            // 设置列宽
+            ws['!cols'] = [{wch: 15}, {wch: 15}, {wch: 50}];
+            
+            // 导出文件
+            const fileName = `学生情绪记录_${studentInfo}.xlsx`.replace(/[\\/:*?"<>|]/g, '_');
+            XLSX.writeFile(wb, fileName);
+        }
+        
+        // 导出全部情绪数据为Excel
+        function exportAllEmotionData() {
+            if (emotions.length === 0) {
+                alert('没有情绪记录可导出！');
+                return;
+            }
+            
+            // 准备数据 - 包含更完整的信息
+            const data = emotions.map(emotion => {
+                const student = students.find(s => s.id === emotion.studentId);
+                const date = new Date(emotion.date);
+                const formattedDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+                
+                return [
+                    student ? student.class : '未知班级',
+                    student ? student.name : '未知学生',
+                    emotion.studentId,
+                    formattedDate,
+                    emotionStatusMap[emotion.status].text,
+                    emotion.record
+                ];
+            });
+            
+            // 按日期排序
+            data.sort((a, b) => {
+                // 提取日期字符串中的年月日进行比较
+                const dateA = a[3].replace(/[年月]/g, '/').replace('日', '');
+                const dateB = b[3].replace(/[年月]/g, '/').replace('日', '');
+                return new Date(dateA) - new Date(dateB);
+            });
+            
+            // 添加表头
+            data.unshift(['班级', '姓名', '学号', '记录日期', '情绪状态', '访谈记录']);
+            
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '全校情绪记录');
+            
+            // 设置列宽
+            ws['!cols'] = [{wch: 15}, {wch: 10}, {wch: 12}, {wch: 15}, {wch: 15}, {wch: 50}];
+            
+            // 添加标题行
+            const title = [['学生月度情绪档案 - 全校情绪记录汇总'], [], []];
+            XLSX.utils.sheet_add_aoa(ws, title, {origin: 'A1'});
+            
+            // 合并标题行
+            ws['!merges'] = [
+                {s: {r: 0, c: 0}, e: {r: 0, c: 5}},
+                {s: {r: 1, c: 0}, e: {r: 1, c: 5}}
+            ];
+            
+            // 设置标题样式（通过单元格对象）
+            const cellRef = XLSX.utils.encode_cell({r: 0, c: 0});
+            if (!ws[cellRef]) ws[cellRef] = {};
+            ws[cellRef].s = {
+                font: {sz: 16, bold: true, color: {rgb: "4A6FA5"}},
+                alignment: {horizontal: "center"}
+            };
+            
+            // 导出文件
+            const exportDate = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            XLSX.writeFile(wb, `全校情绪记录汇总_${exportDate}.xlsx`);
+        }
+        
+        // 导出班级情绪数据为Excel
+        function exportClassEmotionData() {
+            const className = document.getElementById('export-class-select').value;
+            
+            if (!className) {
+                alert('请先选择班级！');
+                return;
+            }
+            
+            // 获取该班级的所有学生
+            const classStudents = students.filter(student => student.class === className);
+            
+            if (classStudents.length === 0) {
+                alert('该班级没有学生！');
+                return;
+            }
+            
+            // 获取该班级所有学生的情绪记录
+            const classStudentIds = classStudents.map(student => student.id);
+            const classEmotions = emotions.filter(emotion => classStudentIds.includes(emotion.studentId));
+            
+            if (classEmotions.length === 0) {
+                alert('该班级没有情绪记录可导出！');
+                return;
+            }
+            
+            // 准备数据 - 包含更完整的信息
+            const data = classEmotions.map(emotion => {
+                const student = students.find(s => s.id === emotion.studentId);
+                const date = new Date(emotion.date);
+                const formattedDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+                
+                return [
+                    student ? student.class : '未知班级',
+                    student ? student.name : '未知学生',
+                    emotion.studentId,
+                    formattedDate,
+                    emotionStatusMap[emotion.status].text,
+                    emotion.record
+                ];
+            });
+            
+            // 按学生姓名和日期排序
+            data.sort((a, b) => {
+                // 先按学生姓名排序
+                if (a[1] !== b[1]) {
+                    return a[1].localeCompare(b[1]);
+                }
+                // 再按日期排序
+                const dateA = a[3].replace(/[年月]/g, '/').replace('日', '');
+                const dateB = b[3].replace(/[年月]/g, '/').replace('日', '');
+                return new Date(dateA) - new Date(dateB);
+            });
+            
+            // 添加表头
+            data.unshift(['班级', '姓名', '学号', '记录日期', '情绪状态', '访谈记录']);
+            
+            // 创建工作簿和工作表
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '班级情绪记录');
+            
+            // 设置列宽
+            ws['!cols'] = [{wch: 15}, {wch: 10}, {wch: 12}, {wch: 15}, {wch: 15}, {wch: 50}];
+            
+            // 添加标题行
+            const title = [[`学生月度情绪档案 - ${className}情绪记录汇总`], [], []];
+            XLSX.utils.sheet_add_aoa(ws, title, {origin: 'A1'});
+            
+            // 合并标题行
+            ws['!merges'] = [
+                {s: {r: 0, c: 0}, e: {r: 0, c: 5}},
+                {s: {r: 1, c: 0}, e: {r: 1, c: 5}}
+            ];
+            
+            // 设置标题样式（通过单元格对象）
+            const cellRef = XLSX.utils.encode_cell({r: 0, c: 0});
+            if (!ws[cellRef]) ws[cellRef] = {};
+            ws[cellRef].s = {
+                font: {sz: 16, bold: true, color: {rgb: "4A6FA5"}},
+                alignment: {horizontal: "center"}
+            };
+            
+            // 导出文件
+            const exportDate = new Date().toISOString().split('T')[0].replace(/-/g, '');
+            const fileName = `${className}情绪记录汇总_${exportDate}.xlsx`.replace(/[\\/:*?"<>|]/g, '_');
+            XLSX.writeFile(wb, fileName);
+        }
+        
+        // 获取当前月份（YYYY-MM格式）
+        function getCurrentMonth() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            return `${year}-${month}`;
+        }
+        
+        // 辅助函数：格式化日期为YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    </script>
+</body>
+</html>
